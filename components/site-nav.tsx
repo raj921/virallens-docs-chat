@@ -14,11 +14,8 @@ export function SiteNav({ children }: { children?: React.ReactNode }) {
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-6">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-md font-heading text-base font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="flex items-center gap-2 rounded-md font-heading text-xl font-normal tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
-          <span aria-hidden className="grid size-6 place-items-center rounded-md bg-foreground text-xs text-background">
-            P
-          </span>
           Proofbook
         </Link>
         <div className="flex items-center gap-2">

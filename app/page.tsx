@@ -1,13 +1,13 @@
 import Link from "next/link"
-import { FileTextIcon, LockIcon, QuoteIcon, Trash2Icon } from "lucide-react"
+import { ArrowRightIcon, FileTextIcon, ShieldCheckIcon } from "lucide-react"
 
 import { SiteNav } from "@/components/site-nav"
 import { buttonVariants } from "@/components/ui/button"
 
-const points = [
-  { icon: QuoteIcon, title: "Every answer shows its source", body: "Answers quote the exact passage and page. If the quote isn't in your file, you get no answer." },
-  { icon: LockIcon, title: "Your files stay yours", body: "Each account only ever searches its own documents." },
-  { icon: Trash2Icon, title: "Delete means gone", body: "Removing a document removes every piece of it from search, at once." },
+const steps = [
+  { n: "01", title: "Upload your papers", body: "Loan agreements, statements, contracts. PDF, TXT or Markdown. A new version of a file replaces the old one." },
+  { n: "02", title: "Ask in plain words", body: "“When does my rate reset?” Proofbook searches only your files, never the web." },
+  { n: "03", title: "Check the quote", body: "Every claim links to the exact sentence and page. If no sentence supports it, you get no answer." },
 ]
 
 export default function Page() {
@@ -19,50 +19,88 @@ export default function Page() {
         </Link>
       </SiteNav>
 
-      <main className="mx-auto grid max-w-6xl gap-16 px-6 py-24 lg:grid-cols-[1fr_440px] lg:items-center">
-        <div>
-          <h1 className="max-w-xl font-heading text-5xl font-semibold tracking-tight text-balance">
-            Ask your documents. Get answers you can check.
-          </h1>
-          <p className="mt-6 max-w-lg text-base text-muted-foreground">
-            Upload loan papers, contracts and statements, then ask in plain words.
-            Proofbook answers from your files only, or says it doesn&apos;t know.
-          </p>
-          <Link href="/sign-up" className={buttonVariants({ size: "lg", className: "mt-8" })}>
-            Upload a document
-          </Link>
-        </div>
+      <main id="main">
+        <section className="mx-auto grid min-h-[calc(100svh-4rem)] max-w-6xl content-center gap-16 px-6 py-16 lg:grid-cols-[1fr_28rem] lg:items-center">
+          <div>
+            <h1 className="font-heading text-2xl font-normal tracking-tight text-balance md:text-5xl md:leading-[1.05]">
+              Ask your documents. Get answers you can check.
+            </h1>
+            <p className="mt-6 max-w-lg text-base text-muted-foreground md:text-xl">
+              Proofbook answers from your files only, quotes the sentence it used, and says so when the answer isn&apos;t there.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <Link href="/sign-up" className={buttonVariants({ size: "lg" })}>
+                Upload a document
+              </Link>
+              <Link href="/app" className={buttonVariants({ size: "lg", variant: "ghost" })}>
+                See the workspace
+                <ArrowRightIcon data-icon="inline-end" />
+              </Link>
+            </div>
+          </div>
 
-        {/* real product UI, not an illustration */}
-        <figure aria-label="Example answer" className="rounded-2xl border bg-card p-6 text-base">
-          <p className="font-medium">What is the interest rate, and when does it reset?</p>
-          <p className="mt-4 leading-relaxed text-muted-foreground">
-            8.4% a year, fixed for the first 36 months{" "}
-            <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary tabular-nums">1</span>
-            . Then it resets every 12 months to the bank&apos;s lending rate plus 0.5%{" "}
-            <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary tabular-nums">2</span>.
-          </p>
-          <blockquote className="mt-6 border-l-2 border-primary pl-4 text-muted-foreground">
-            &ldquo;The interest rate shall be fixed at 8.40% per annum for the first thirty-six (36) months&hellip;&rdquo;
-          </blockquote>
-          <figcaption className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-            <FileTextIcon className="size-4" aria-hidden />
-            Home loan agreement.pdf · page 4
-          </figcaption>
-        </figure>
+          <ProductPreview />
+        </section>
+
+        <section aria-labelledby="how" className="border-t">
+          <div className="mx-auto max-w-6xl px-6 py-24">
+            <h2 id="how" className="max-w-xl font-heading text-2xl font-normal tracking-tight text-balance">
+              Built for papers you can&apos;t afford to misread.
+            </h2>
+            <ol className="mt-16 grid gap-12 md:grid-cols-3">
+              {steps.map((s) => (
+                <li key={s.n} className="border-t pt-6">
+                  <span className="font-mono text-xs text-muted-foreground tabular-nums">{s.n}</span>
+                  <h3 className="mt-4 text-xl font-medium">{s.title}</h3>
+                  <p className="mt-2 text-base text-muted-foreground">{s.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
       </main>
 
-      <section aria-label="Why Proofbook" className="border-t">
-        <ul className="mx-auto grid max-w-6xl gap-8 px-6 py-16 md:grid-cols-3">
-          {points.map(({ icon: Icon, title, body }) => (
-            <li key={title}>
-              <Icon className="size-5 text-muted-foreground" aria-hidden />
-              <h2 className="mt-4 font-heading text-base font-semibold">{title}</h2>
-              <p className="mt-2 text-base text-muted-foreground">{body}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <footer className="border-t">
+        <p className="mx-auto max-w-6xl px-6 py-8 text-xs text-muted-foreground">
+          Proofbook · Your documents are searched only for your account and deleted completely when you remove them.
+        </p>
+      </footer>
     </div>
+  )
+}
+
+// the real answer and source UI, stacked like two sheets of paper
+function ProductPreview() {
+  return (
+    <div aria-hidden>
+      <div className="rounded-3xl border bg-card p-6 pb-12">
+        <p className="ml-auto w-fit rounded-2xl bg-muted px-4 py-2 text-base">When does my rate reset?</p>
+        <p className="mt-6 text-base leading-relaxed">
+          Fixed at 8.4% for the first 36 months
+          <Chip n={1} />. Then it resets every 12 months to the lending rate plus 0.5%
+          <Chip n={2} />.
+        </p>
+        <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+          <ShieldCheckIcon className="size-4" />2 quotes checked against your files
+        </p>
+      </div>
+      <div className="relative -mt-6 ml-8 rounded-3xl border bg-background p-6 lg:ml-16">
+        <p className="flex items-center gap-2 text-xs text-muted-foreground">
+          <FileTextIcon className="size-4" />
+          Home loan agreement.pdf · page 4
+        </p>
+        <blockquote className="mt-4 border-l-2 border-primary pl-4 font-heading text-xl italic leading-snug">
+          The interest rate shall be fixed at 8.40% per annum for the first thirty-six (36) months.
+        </blockquote>
+      </div>
+    </div>
+  )
+}
+
+function Chip({ n }: { n: number }) {
+  return (
+    <span className="mx-1 rounded-md bg-primary/10 px-2 py-0.5 align-baseline text-xs font-medium text-primary tabular-nums">
+      {n}
+    </span>
   )
 }

@@ -38,3 +38,7 @@ pnpm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 .neon
+
+# 43 MB of assets; reinstall from skills-lock.json
+.agents/skills/design-taste-frontend/
+.claude/skills/design-taste-frontend

@@ -108,7 +108,7 @@ export function Workspace() {
           onDelete={setToDelete}
         />
 
-        <main className="flex min-w-0 flex-1 flex-col">
+        <main id="main" className="flex min-w-0 flex-1 flex-col">
           <Messages msgs={msgs} onCite={setSource} onRetry={(m) => ask(m.text, m.id)} hasDocs={docs.some((d) => d.status === "ready")} />
           <Composer onSend={ask} />
         </main>
@@ -155,7 +155,7 @@ function DocumentList({
     <aside
       aria-label="Documents"
       className={cn(
-        "w-72 shrink-0 flex-col border-r bg-background",
+        "w-72 shrink-0 flex-col border-r bg-sidebar",
         open ? "fixed inset-0 z-40 flex w-full lg:static lg:w-72" : "hidden lg:flex",
       )}
     >
@@ -325,7 +325,7 @@ function Composer({ onSend }: { onSend: (q: string) => void }) {
         send()
       }}
     >
-      <div className="flex items-end gap-2 rounded-2xl border bg-card p-2 focus-within:ring-[3px] focus-within:ring-ring/50">
+      <div className="flex items-end gap-2 rounded-3xl border bg-card p-2 focus-within:ring-[3px] focus-within:ring-ring/50">
         <Textarea
           aria-label="Ask a question"
           placeholder="Ask about your documents"
@@ -366,8 +366,8 @@ function SourcePanel({ source, onClose }: { source: Source; onClose: () => void 
           {source.doc}
           <span className="text-muted-foreground tabular-nums">· page {source.page}</span>
         </p>
-        <blockquote className="border-l-2 border-primary pl-4 text-base leading-relaxed">
-          <mark className="bg-primary/10 text-foreground">{source.quote}</mark>
+        <blockquote className="border-l-2 border-primary pl-4 font-heading text-xl italic leading-snug">
+          <mark className="bg-transparent text-foreground">{source.quote}</mark>
         </blockquote>
         <p className="flex items-center gap-1 text-xs text-muted-foreground">
           <ShieldCheckIcon className="size-4" aria-hidden />

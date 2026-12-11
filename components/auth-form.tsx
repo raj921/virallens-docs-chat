@@ -37,8 +37,8 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
   return (
     <div className="min-h-svh">
       <SiteNav />
-      <main className="mx-auto max-w-sm px-6 py-24">
-        <h1 className="font-heading text-xl font-semibold">{t.title}</h1>
+      <main id="main" className="mx-auto max-w-sm px-6 py-24">
+        <h1 className="font-heading text-2xl font-normal tracking-tight">{t.title}</h1>
         <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-6">
           <div className="flex flex-col gap-2">
             <Label htmlFor="email">Email</Label>
