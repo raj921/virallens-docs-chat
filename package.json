@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "npm run migrate && (node --env-file=.env server/index.ts & next dev)",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
