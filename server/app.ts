@@ -1,9 +1,12 @@
 import express, { type NextFunction, type Request, type Response } from "express"
 
 import { answer } from "./answer.ts"
-import { check, guard, hash, login, logout } from "./auth.ts"
+import { randomBytes } from "node:crypto"
+
+import { check, guard, hash, login, logout, sha } from "./auth.ts"
 import { sql } from "./db.ts"
 import { ingest } from "./ingest.ts"
+import { mail } from "./mail.ts"
 import { search } from "./search.ts"
 
 export const app = express()
@@ -43,6 +46,37 @@ app.post("/api/auth/sign-in", async (req, res) => {
   res.json({ email: c.email })
 })
 
+app.post("/api/auth/forgot", async (req, res) => {
+  const email = String(req.body?.email ?? "").trim().toLowerCase()
+  if (!EMAIL.test(email)) return void res.status(400).json({ error: "Enter a valid email." })
+  const [u] = await sql`select id from users where email = ${email}`
+  const [recent] = u ? await sql`select 1 from resets where user_id = ${u.id} and created_at > now() - interval '1 minute'` : []
+  if (u && !recent) {
+    const token = randomBytes(32).toString("base64url")
+    await sql.transaction([
+      sql`delete from resets where user_id = ${u.id}`,
+      sql`insert into resets (token, user_id, expires_at) values (${sha(token)}, ${u.id}, now() + interval '30 minutes')`,
+    ])
+    const link = `${process.env.APP_URL ?? "http://localhost:3000"}/reset-password?token=${token}`
+    await mail(email, "Reset your Proofbook password", `Someone asked to reset the password for this Proofbook account.\n\nSet a new password here (the link works once, for 30 minutes):\n${link}\n\nIf it wasn't you, ignore this email. Your password stays the same.`)
+  }
+  res.json({ ok: true })
+})
+
+app.post("/api/auth/reset", async (req, res) => {
+  const password = String(req.body?.password ?? "")
+  if (password.length < 8 || password.length > 200) return void res.status(400).json({ error: "Use a password of at least 8 characters." })
+  const [r] = await sql`delete from resets where token = ${sha(String(req.body?.token ?? ""))} and expires_at > now() returning user_id`
+  if (!r) return void res.status(400).json({ error: "This reset link has expired or was already used. Ask for a new one." })
+  await sql.transaction([
+    sql`update users set hash = ${await hash(password)} where id = ${r.user_id}`,
+    sql`delete from sessions where user_id = ${r.user_id}`,
+    sql`delete from resets where user_id = ${r.user_id}`,
+  ])
+  await login(res, r.user_id)
+  res.json({ ok: true })
+})
+
 app.post("/api/auth/sign-out", async (req, res) => {
   await logout(req, res)
   res.status(204).end()
@@ -74,7 +108,10 @@ app.delete("/api/documents/:id", async (req, res) => {
 app.post("/api/chat", async (req, res) => {
   const q = String(req.body?.question ?? "").trim()
   if (!q || q.length > 1000) return void res.status(400).json({ error: "Ask a question under 1000 characters." })
-  res.json(await answer(q, await search(res.locals.uid, q)))
+  const docs = await sql`select name, pages, version from documents where user_id = ${res.locals.uid} order by name`
+  const lib = docs.map((d) => `${d.name} has ${d.pages} ${d.pages === 1 ? "page" : "pages"} and is version ${d.version}.`)
+  const hits = await search(res.locals.uid, q)
+  res.json(await answer(q, lib.length ? [...hits, { id: 0, page: 0, doc: "Your library", body: `You have ${lib.length} ${lib.length === 1 ? "document" : "documents"}.\n${lib.join("\n")}` }] : hits))
 })
 
 app.use((err: Error & { status?: number; type?: string }, _req: Request, res: Response, _next: NextFunction) => {

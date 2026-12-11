@@ -60,6 +60,8 @@ Next.js pages  ->  /api/* route  ->  Express app (server/)  ->  Neon Postgres + 
 5. Editor. Plain code in `server/answer.ts` checks the draft. A sentence survives only if every quote it cites appears in the source chunk, and every number in the sentence appears in those quotes. The one exception is a number the user wrote in the question ("after 4 years"), and only in a sentence that also carries a number from its quote.
 6. Checker. A second DeepSeek call sees each surviving sentence with only its quotes and answers true or false: do these quotes state exactly this claim, for this row or case? False sentences are dropped. If nothing survives, the answer is "I couldn't find this in your documents, so I won't guess." The UI shows each quote in a side panel when you click its marker.
 
+Every question also gets a small "Your library" source listing each document's name, page count and version, so "how many pages is the handbook?" can be answered and checked like anything else.
+
 Every document and search query filters by the signed-in user's id. Sessions are random 32-byte tokens stored hashed, sent as an httpOnly cookie. Passwords are hashed with scrypt.
 
 ## Decisions and trade-offs
@@ -79,7 +81,7 @@ Every document and search query filters by the signed-in user's id. Sessions are
 - Table structure beyond rows. Each table row is kept on its own line, which answers lookups like "notice period for G4" (tested), but merged cells and questions that span several rows can fail.
 - Conversation memory. Each question is answered on its own, so follow-ups like "and the second one?" don't work. Carrying history into retrieval is easy to get subtly wrong.
 - Version history. The old version is deleted, as users asked. There is no way to compare or restore it.
-- Password reset, email verification and rate limiting. Needed before a public launch, not for a first version tested by a few people.
+- Email verification and rate limiting. Needed before a public launch, not for a first version tested by a few people. Password reset exists: one-use links stored as a hash, valid 30 minutes, at most one email a minute, and a reset signs out every other session.
 - Files larger than 4 MB, to stay under hosting request limits.
 
 ## Biggest risks

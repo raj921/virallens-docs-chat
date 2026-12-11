@@ -39,3 +39,10 @@ create index if not exists chunks_doc on chunks (doc_id);
 create index if not exists chunks_tsv on chunks using gin (tsv);
 
 alter table chunks alter column embedding type vector;
+
+create table if not exists resets (
+  token text primary key,
+  user_id uuid not null references users on delete cascade,
+  expires_at timestamptz not null,
+  created_at timestamptz not null default now()
+);

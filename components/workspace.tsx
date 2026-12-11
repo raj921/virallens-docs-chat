@@ -291,7 +291,7 @@ function Answer({ msg, onCite }: { msg: Msg; onCite: (s: Source) => void }) {
             <button
               key={i}
               onClick={() => onCite(s)}
-              aria-label={`Source ${s.n}: ${s.doc}, page ${s.page}`}
+              aria-label={`Source ${s.n}: ${s.doc}${s.page ? `, page ${s.page}` : ""}`}
               className="mx-0.5 rounded-md bg-primary/10 px-2 py-0.5 align-baseline text-xs font-medium text-primary tabular-nums transition-colors duration-150 ease-out outline-none hover:bg-primary/20 focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none"
             >
               {s.n}
@@ -363,7 +363,7 @@ function SourcePanel({ source, onClose }: { source: Source; onClose: () => void 
         <p className="flex items-center gap-2 text-base">
           <FileTextIcon className="size-4 text-muted-foreground" aria-hidden />
           {source.doc}
-          <span className="text-muted-foreground tabular-nums">· page {source.page}</span>
+          {source.page > 0 && <span className="text-muted-foreground tabular-nums">· page {source.page}</span>}
         </p>
         <blockquote className="border-l-2 border-primary pl-4 font-heading text-xl italic leading-snug">
           <mark className="bg-transparent text-foreground">{source.quote}</mark>

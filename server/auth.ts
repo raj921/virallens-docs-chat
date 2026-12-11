@@ -6,7 +6,7 @@ import { sql } from "./db.ts"
 
 const kdf = promisify(scrypt) as (pw: string, salt: string, len: number) => Promise<Buffer>
 const DAY = 86_400_000
-const sha = (s: string) => createHash("sha256").update(s).digest("hex")
+export const sha = (s: string) => createHash("sha256").update(s).digest("hex")
 
 export async function hash(pw: string) {
   const salt = randomBytes(16).toString("hex")
