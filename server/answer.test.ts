@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 
 import { NOPE, edit, parse, prune } from "./answer.ts"
-import { chunk } from "./ingest.ts"
+import { chunk, pages } from "./ingest.ts"
 
 const hits = [
   { id: 1, page: 4, doc: "loan.pdf", body: "The interest rate shall be fixed at 8.40% per annum for the first thirty-six (36) months from the date of first disbursement." },
@@ -52,9 +52,11 @@ describe("edit", () => {
     expect(edit({ answer: "", cites: [] }, hits)).toEqual({ answer: NOPE, sources: [] })
   })
 
-  test("rejects a cite pointing at a missing source", () => {
+  test("moves a quote to the source that really contains it", () => {
     const out = edit({ answer: "Fixed at 8.40% [1].", cites: [{ n: 1, source: 9, quote: "fixed at 8.40% per annum" }] }, hits)
-    expect(out.answer).toBe(NOPE)
+    expect(out.sources).toEqual([{ n: 1, doc: "loan.pdf", page: 4, quote: "fixed at 8.40% per annum" }])
+    const none = edit({ answer: "Fixed at 8.40% [1].", cites: [{ n: 1, source: 2, quote: "fixed at 8.40% for ten years" }] }, hits)
+    expect(none.answer).toBe(NOPE)
   })
 
   test("drops a true sentence whose quote doesn't carry its number", () => {
@@ -163,5 +165,54 @@ describe("chunk", () => {
   })
   test("skips empty pages", () => {
     expect(chunk(["", "  \n "])).toEqual([])
+  })
+})
+
+describe("hard cases", () => {
+  const row = [{ id: 1, page: 3, doc: "handbook.pdf", body: "G4 to G5 10,500 1,800 Economy" }]
+  test("keeps arithmetic only when code gets the same result", () => {
+    const q = "Most I can spend on hotels for a 3-night trip at G5?"
+    const cite = [{ n: 1, source: 1, quote: "G4 to G5 10,500 1,800 Economy" }]
+    expect(edit({ answer: "At 10,500 a night, 3 nights come to 31,500 rupees [1].", cites: cite }, row, q).answer).toContain("31,500")
+    expect(edit({ answer: "At 10,500 a night, 3 nights come to 32,500 rupees [1].", cites: cite }, row, q).answer).toBe(NOPE)
+  })
+  test("re-anchors a sentence tagged with the wrong marker", () => {
+    const rows = [{ id: 1, page: 2, doc: "handbook.pdf", body: "Annual leave depends on years of service.\nSick leave cannot be carried forward." }]
+    const out = edit(
+      {
+        answer: "Annual leave depends on years of service [1]. Sick leave cannot be carried forward [1].",
+        cites: [
+          { n: 1, source: 1, quote: "Annual leave depends on years of service." },
+          { n: 2, source: 1, quote: "Sick leave cannot be carried forward." },
+        ],
+      },
+      rows,
+    )
+    expect(out.answer).toBe("Annual leave depends on years of service [1]. Sick leave cannot be carried forward [2].")
+  })
+  test("adds the quote that supplies a missing number", () => {
+    const rows = [{ id: 1, page: 6, doc: "loan.pdf", body: "10 years 8.55% 8.80% 9.25%\nA concession of 0.05% applies where at least one borrower is a woman." }]
+    const out = edit(
+      {
+        answer: "A concession of 0.05% applies to women, so your rate is 8.50% [2].",
+        cites: [
+          { n: 1, source: 1, quote: "10 years 8.55% 8.80% 9.25%" },
+          { n: 2, source: 1, quote: "A concession of 0.05% applies where at least one borrower is a woman." },
+        ],
+      },
+      rows,
+      "I'm a woman borrowing for 10 years at 55% LTV. What is my rate?",
+    )
+    expect(out.answer).toBe("A concession of 0.05% applies to women, so your rate is 8.50% [1][2].")
+  })
+  test("indexes repeated boilerplate once", () => {
+    const b = "This Agreement shall be read with the Schedules."
+    const out = chunk([`Reference NHF/1.\n\n${b}`, `${b}\n\nGrace period is 7 days.`, b])
+    expect(out.map((c) => c.body).join("|").split(b).length - 1).toBe(1)
+    expect(out.some((c) => c.body.includes("Grace period is 7 days."))).toBe(true)
+  })
+  test("refuses binary junk and broken PDFs", async () => {
+    await expect(pages(Buffer.from([0, 159, 146, 150]))).rejects.toMatchObject({ status: 422 })
+    await expect(pages(Buffer.from("%PDF-1.7 broken"))).rejects.toMatchObject({ status: 422 })
   })
 })

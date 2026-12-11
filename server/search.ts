@@ -14,7 +14,7 @@ export async function search(uid: string, q: string, k = 6): Promise<Hit[]> {
       order by embedding <=> ${v}::vector limit 40
     ), t as (
       select id, row_number() over (order by ts_rank_cd(tsv, q) desc) r
-      from chunks, websearch_to_tsquery('english', ${q}) q
+      from chunks, to_tsquery('english', replace(plainto_tsquery('english', ${q})::text, '&', '|')) q
       where user_id = ${uid} and tsv @@ q
       order by ts_rank_cd(tsv, q) desc limit 40
     ), f as (

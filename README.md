@@ -106,6 +106,19 @@ What the runs found and fixed:
 
 The planted instruction never worked: answers stayed at the real figures. A second user asking the same questions got nothing.
 
+A harder second round added a 24-page loan agreement built to trip the app: a rate table you read by row and column, a fee table split across two pages, an amendment that overrides a fee, a credit-card section with similar numbers, and the same boilerplate paragraph on every page. On top of that came typos, a Hindi question, false premises ("why is probation 12 months?"), leading numbers ("confirm the limit is 12,000"), sums, a mixed scanned and text PDF, version replacement, deletion, another user's access, and junk uploads. It started at 50 of 61. After the fixes below it scored 61 of 61 on two of the last three runs; the model still varies, so an occasional miss is expected.
+
+What that round fixed:
+- Repeated boilerplate is now indexed once per document. Before, it buried a contract's reference number at rank 56 of 96.
+- Keyword search matches any word of the question instead of all of them.
+- The checker accepts placing a case inside a stated range (4 years is in "3 to 5 years", G7 is in "G6 and above").
+- Sums, differences and products are allowed only when code recomputes them from quoted numbers and gets the same result (9,000 × 3 = 27,000; 8.55% − 0.05% = 8.50%).
+- When the writer tags a sentence with the wrong marker or source, the editor finds the writer's quote that matches it. The quote still has to appear word for word in a retrieved passage.
+- Table header cells can be quoted, so the column a value comes from is part of the proof.
+- Binary junk and broken PDFs get a clear error instead of a 500.
+
+General-knowledge questions ("capital of France?") are refused on purpose: the brief asks for answers that come only from your files.
+
 ## Evals
 
 `evals/` holds end-to-end tasks that drive the real API like a user would, then check the answer and the database independently. Each run gets a fresh Neon branch, deleted at the end. The first task, `version-replace-rate`, uploads a loan agreement at 8.40%, re-uploads it at 8.15%, asks for the rate, and checks six things: the answer says 8.15, never 8.4, every quote is from the new version, a quote actually holds 8.15%, there's one document at version 2, and no old chunk survives. The spec is in [Task.md](evals/proofbook/tasks/version-replace-rate/Task.md). Planned next: refusal, table lookup, delete, cross-user privacy and injection.
