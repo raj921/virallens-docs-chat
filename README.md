@@ -25,7 +25,7 @@ npm install
 cp .env.example .env
 ```
 
-Fill in `DATABASE_URL`, `EMBED_API_KEY` and `RERANK_API_KEY` (both the Jina key), and `CHAT_API_KEY` (DeepSeek). Then:
+Fill in `DATABASE_URL`, `EMBED_API_KEY` and `RERANK_API_KEY` (both the Jina key), and `CHAT_API_KEY` (DeepSeek). Password reset emails are optional: set `MAIL_API_KEY` to a [Brevo](https://brevo.com) key and `MAIL_FROM` to a verified sender. Without them, the reset link is printed in the server log. Then:
 
 ```bash
 npm run dev
