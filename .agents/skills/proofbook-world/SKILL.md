@@ -14,7 +14,7 @@ Proofbook is a chat-with-your-documents app. The system under test is the Expres
 - Answer sentences end in `[n]` markers; `n` matches `sources[].n`.
 - Schema in `server/schema.sql`: `users`, `sessions`, `documents (user_id, name unique per user, version, pages)`, `chunks (doc_id, user_id, page, head, body, embedding, tsv)`. Deleting a document cascades to its chunks.
 - Same-name upload replaces the old document in one transaction and bumps `version`.
-- The model, embeddings and reranker are external: `OPENAI_BASE_URL`/`CHAT_MODEL`, `EMBED_*`, `RERANK_*` in `.env`. A run without them is invalid, not a failure.
+- The model, embeddings and reranker are external: `CHAT_URL`/`CHAT_MODEL`/`CHAT_API_KEY`, `EMBED_*`, `RERANK_*` in `.env`. A run without them is invalid, not a failure.
 
 ## Running
 

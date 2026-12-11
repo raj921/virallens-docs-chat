@@ -22,7 +22,7 @@
 
 - Writer model from `CHAT_MODEL`, embeddings from `EMBED_*`, optional reranker from `RERANK_*`.
 - The editor in `server/answer.ts` drops sentences whose quotes or numbers aren't in the retrieved source.
-- Credentials needed: `DATABASE_URL` (Neon project link for branching), `EMBED_API_KEY`, `OPENAI_API_KEY`, optional `RERANK_API_KEY`.
+- Credentials needed: `DATABASE_URL` (Neon project link for branching), `EMBED_API_KEY` and `RERANK_API_KEY` (OpenRouter), `CHAT_API_KEY` (DeepSeek).
 
 ## Environment
 

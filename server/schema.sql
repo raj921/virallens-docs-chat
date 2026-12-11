@@ -30,10 +30,12 @@ create table if not exists chunks (
   page int not null,
   head text not null,
   body text not null,
-  embedding vector(1024) not null,
+  embedding vector not null,
   tsv tsvector generated always as (to_tsvector('english', head || ' ' || body)) stored
 );
 
 create index if not exists chunks_user on chunks (user_id);
 create index if not exists chunks_doc on chunks (doc_id);
 create index if not exists chunks_tsv on chunks using gin (tsv);
+
+alter table chunks alter column embedding type vector;
