@@ -31,7 +31,8 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
     }).catch(() => null)
     setPending(false)
     if (res?.ok) return router.push("/app")
-    setError(res?.status === 401 ? "That email and password don't match." : "Couldn't reach the server. Try again in a moment.")
+    const msg = (await res?.json().catch(() => null))?.error
+    setError(msg ?? "Couldn't reach the server. Try again in a moment.")
   }
 
   return (
