@@ -65,4 +65,5 @@ const rule = {
   },
 }
 
-export default { rules: { tokens: rule } }
+const plugin = { rules: { tokens: rule } }
+export default plugin
