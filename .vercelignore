@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+ViralLens_Take-Home.pdf
+evals/results
+.agents
+.claude
+.neon

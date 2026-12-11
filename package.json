@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "npm run migrate && (PORT=4000 node --env-file=.env --watch server/index.ts & next dev; kill $!)",
+    "dev": "npm run migrate && next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

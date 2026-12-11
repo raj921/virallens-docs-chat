@@ -8,7 +8,7 @@ Built for the ViralLens take-home "Chat With Your Documents".
 
 - Deadline: 12 Dec 2026, about 2:08 PM IST (48 hours from the brief), by reply to the assignment email.
 - Repo with commit history: this repo.
-- Way to run it: `npm run dev` (below). Live URL: not deployed yet.
+- Live URL: https://proofbook-topaz.vercel.app (sign up with any email; there's no verification). Or run it locally with `npm run dev` (below).
 - README: this file.
 - AI setup and one place the AI was wrong: [below](#ai-setup).
 - Demo video: not recorded yet.
@@ -31,7 +31,7 @@ Fill in `DATABASE_URL`, `EMBED_API_KEY` and `RERANK_API_KEY` (both the Jina key)
 npm run dev
 ```
 
-That creates the tables if they're missing, starts the API on port 4000 and the site on http://localhost:3000.
+That creates the tables if they're missing and starts the site and API on http://localhost:3000.
 
 Other commands:
 
@@ -48,7 +48,7 @@ npm run eval
 ## How it works
 
 ```
-Next.js (app/, components/)  ->  /api/*  ->  Express (server/)  ->  Neon Postgres + pgvector
+Next.js pages  ->  /api/* route  ->  Express app (server/)  ->  Neon Postgres + pgvector
                                                  |
                           Jina (embed, rerank, OCR)   DeepSeek (writer, checker)
 ```
@@ -71,7 +71,7 @@ Every document and search query filters by the signed-in user's id. Sessions are
 - Same file name means new version. It is the simplest rule a user can predict, and it matches how people save files ("contract.pdf" again). Renaming a file creates a separate document.
 - Exact vector search, no HNSW index. Every search scans only the user's own chunks, which is fast at this size and never misses a match the way approximate indexes can when filtered by user.
 - Hybrid search plus a reranker. Contracts and policies are full of exact terms that embeddings blur. Fusion is a few lines of SQL; the reranker is a single API call and the search still works if it fails.
-- Express runs as plain TypeScript through Node's type stripping, with no build step. The site proxies `/api/*` to it, so cookies stay first-party.
+- One deploy. The Express app sits behind a single Next.js route ([app/api/[...path]/route.ts](app/api/%5B...path%5D/route.ts)), so the site and API ship as one Vercel project with one URL and first-party cookies. `server/index.ts` still runs Express on its own, which the evals use.
 
 ## What I didn't build, and why
 
