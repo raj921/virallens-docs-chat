@@ -10,7 +10,6 @@ function block(selector: string) {
   return Object.fromEntries([...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]))
 }
 
-// oklch -> relative luminance (OKLab -> linear sRGB, per Björn Ottosson)
 function luminance(value: string) {
   const [L, C, H] = value.match(/oklch\(([^)]+)\)/)![1].split(/\s+/).map(Number)
   const a = C * Math.cos((H * Math.PI) / 180)
@@ -45,17 +44,15 @@ test("type scale: at most 5 sizes, all powers of 1.25 from 1rem", () => {
     const step = Math.log(size) / Math.log(1.25)
     expect(Math.abs(step - Math.round(step))).toBeLessThan(0.01)
   }
-  // the sizes lint allows must be defined
   for (const name of TYPE_SIZES) expect(block("@theme")[`text-${name}`]).toBeDefined()
 })
 
-// text pairs need 4.5:1; marks (focus ring) need 3:1 — WCAG AA
 const pairs: [string, string, number][] = [
   ["foreground", "background", 4.5],
   ["muted-foreground", "background", 4.5],
   ["foreground", "muted", 4.5],
   ["primary-foreground", "primary", 4.5],
-  ["primary", "background", 4.5], // citation chips use primary as text
+  ["primary", "background", 4.5],
   ["destructive", "background", 4.5],
   ["ring", "background", 3],
 ]

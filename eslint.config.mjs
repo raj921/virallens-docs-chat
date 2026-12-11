@@ -13,6 +13,10 @@ const eslintConfig = defineConfig([
     plugins: { "design-scale": designScale },
     rules: { "design-scale/tokens": "error" },
   },
+  {
+    files: ["server/**/*.ts"],
+    rules: { "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }] },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

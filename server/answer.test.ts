@@ -1,0 +1,97 @@
+import { describe, expect, test } from "bun:test"
+
+import { NOPE, edit, parse } from "./answer.ts"
+import { chunk } from "./ingest.ts"
+
+const hits = [
+  { id: 1, page: 4, doc: "loan.pdf", body: "The interest rate shall be fixed at 8.40% per annum for the first thirty-six (36) months from the date of first disbursement." },
+  { id: 2, page: 5, doc: "loan.pdf", body: "Thereafter, the rate shall reset every twelve (12) months to the Bank's lending rate plus a spread of 0.50%." },
+]
+
+describe("edit", () => {
+  test("keeps sentences backed by exact quotes and renumbers", () => {
+    const out = edit(
+      {
+        answer: "The rate is fixed at 8.40% for 36 months [3]. It then resets every 12 months [7].",
+        cites: [
+          { n: 3, source: 1, quote: "fixed at 8.40% per annum for the first thirty-six (36) months" },
+          { n: 7, source: 2, quote: "the rate shall reset every twelve (12) months" },
+        ],
+      },
+      hits,
+    )
+    expect(out.answer).toBe("The rate is fixed at 8.40% for 36 months [1]. It then resets every 12 months [2].")
+    expect(out.sources.map((s) => [s.n, s.page])).toEqual([[1, 4], [2, 5]])
+  })
+
+  test("drops a sentence whose quote isn't in the source", () => {
+    const out = edit(
+      {
+        answer: "The rate is fixed at 8.40% [1]. There is no prepayment fee [2].",
+        cites: [
+          { n: 1, source: 1, quote: "fixed at 8.40% per annum" },
+          { n: 2, source: 1, quote: "no prepayment penalty applies" },
+        ],
+      },
+      hits,
+    )
+    expect(out.answer).toBe("The rate is fixed at 8.40% [1].")
+    expect(out.sources).toHaveLength(1)
+  })
+
+  test("drops a sentence with a number the source doesn't contain", () => {
+    const out = edit(
+      { answer: "The rate is fixed at 9.1% [1].", cites: [{ n: 1, source: 1, quote: "fixed at 8.40% per annum" }] },
+      hits,
+    )
+    expect(out.answer).toBe(NOPE)
+  })
+
+  test("drops uncited sentences and refuses when nothing is left", () => {
+    expect(edit({ answer: "Rates usually reset yearly.", cites: [] }, hits).answer).toBe(NOPE)
+    expect(edit({ answer: "", cites: [] }, hits)).toEqual({ answer: NOPE, sources: [] })
+  })
+
+  test("rejects a cite pointing at a missing source", () => {
+    const out = edit({ answer: "Fixed at 8.40% [1].", cites: [{ n: 1, source: 9, quote: "fixed at 8.40% per annum" }] }, hits)
+    expect(out.answer).toBe(NOPE)
+  })
+
+  test("every kept sentence has verified quotes, for random drafts", () => {
+    const words = hits.flatMap((h) => h.body.split(" "))
+    for (let i = 0; i < 300; i++) {
+      const cites = Array.from({ length: 3 }, (_, n) => {
+        const h = Math.floor(Math.random() * 3)
+        const start = Math.floor(Math.random() * 10)
+        return { n: n + 1, source: h + 1, quote: words.slice(start, start + 4 + Math.floor(Math.random() * 6)).join(" ") }
+      })
+      const answer = cites.map((c) => `Claim ${c.n} [${c.n}].`).join(" ")
+      const out = edit({ answer, cites }, hits)
+      for (const s of out.sources) {
+        expect(hits.some((h) => h.doc === s.doc && h.page === s.page && h.body.toLowerCase().includes(s.quote.toLowerCase()))).toBe(true)
+      }
+      for (const m of out.answer.matchAll(/\[(\d+)\]/g)) expect(out.sources.some((s) => s.n === Number(m[1]))).toBe(true)
+    }
+  })
+})
+
+describe("parse", () => {
+  test("reads JSON wrapped in prose or fences", () => {
+    expect(parse('```json\n{"answer":"x [1]","cites":[]}\n```').answer).toBe("x [1]")
+  })
+  test("falls back to empty on junk", () => {
+    expect(parse("I think the rate is 9%")).toEqual({ answer: "", cites: [] })
+  })
+})
+
+describe("chunk", () => {
+  test("keeps page numbers and caps chunk size", () => {
+    const long = Array.from({ length: 80 }, (_, i) => `Clause ${i} says the borrower shall pay on time.`).join(" ")
+    const out = chunk(["Short page one.", long])
+    expect(out[0]).toEqual({ page: 1, body: "Short page one." })
+    expect(out.slice(1).every((c) => c.page === 2 && c.body.length <= 1300)).toBe(true)
+  })
+  test("skips empty pages", () => {
+    expect(chunk(["", "  \n "])).toEqual([])
+  })
+})

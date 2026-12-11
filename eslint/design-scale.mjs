@@ -1,7 +1,5 @@
-// Enforces the CLAUDE.md UI rules on Tailwind classes in app code (vendored components/ui and spectrumui are exempt).
 
 export const TYPE_SIZES = ["xs", "base", "xl", "2xl", "5xl"]
-// 8px grid; 0.5 and 1 (2px, 4px) are for spacing inside controls
 export const SPACING = ["0", "px", "0.5", "1", "2", "4", "6", "8", "10", "12", "16", "20", "24", "32", "auto", "full"]
 
 const PALETTE =

@@ -1,0 +1,57 @@
+import { extractText, getDocumentProxy } from "unpdf"
+
+import { embed } from "./ai.ts"
+import { sql } from "./db.ts"
+
+const MAX = 1200
+
+export async function pages(buf: Buffer) {
+  if (buf.subarray(0, 4).toString() !== "%PDF") return [buf.toString("utf8")]
+  const pdf = await getDocumentProxy(new Uint8Array(buf))
+  const { text } = await extractText(pdf, { mergePages: false })
+  return text
+}
+
+export function chunk(pgs: string[]) {
+  const out: { page: number; body: string }[] = []
+  pgs.forEach((txt, i) => {
+    const parts = txt.split(/\n\s*\n|(?<=[.!?])\s+(?=[A-Z(])|\n(?=\s*[-•*\d]+[.)]?\s)/).map((p) => p.trim()).filter(Boolean)
+    let cur: string[] = []
+    const flush = () => {
+      if (cur.length) out.push({ page: i + 1, body: cur.join(" ").replace(/\s+/g, " ") })
+    }
+    for (const p of parts) {
+      if (cur.join(" ").length + p.length > MAX && cur.length) {
+        flush()
+        cur = cur.slice(-1)
+      }
+      cur.push(p)
+    }
+    flush()
+  })
+  return out
+}
+
+export async function ingest(uid: string, name: string, buf: Buffer) {
+  const pgs = await pages(buf)
+  const chs = chunk(pgs)
+  if (!chs.length) throw Object.assign(new Error("No text found. Scanned PDFs aren't supported yet."), { status: 422 })
+
+  const heads = chs.map((c) => `${name} · page ${c.page}`)
+  const vecs = await embed(chs.map((c, i) => `${heads[i]}\n${c.body}`), "document")
+
+  const [prev] = await sql`select version from documents where user_id = ${uid} and name = ${name}`
+  const id = crypto.randomUUID()
+  const version = (prev?.version ?? 0) + 1
+
+  await sql.transaction([
+    sql`delete from documents where user_id = ${uid} and name = ${name}`,
+    sql`insert into documents (id, user_id, name, version, pages) values (${id}, ${uid}, ${name}, ${version}, ${pgs.length})`,
+    sql`insert into chunks (doc_id, user_id, page, head, body, embedding)
+        select ${id}, ${uid}, t.page, t.head, t.body, t.emb::vector
+        from unnest(${chs.map((c) => c.page)}::int[], ${heads}::text[], ${chs.map((c) => c.body)}::text[], ${vecs.map((v) => JSON.stringify(v))}::text[])
+          as t(page, head, body, emb)`,
+  ])
+
+  return { id, name, pages: pgs.length, version, status: "ready" as const }
+}

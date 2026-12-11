@@ -69,7 +69,6 @@ export default function Page() {
   )
 }
 
-// the real answer and source UI, stacked like two sheets of paper
 function ProductPreview() {
   return (
     <div aria-hidden>

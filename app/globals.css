@@ -75,7 +75,6 @@
     --sidebar-ring: oklch(0.78 0.1 195);
 }
 
-/* Type scale: 5 sizes on a 1.25 ratio (steps -1, 0, 1, 3, 6). Every Tailwind size maps onto it so vendored components stay on scale. */
 @theme {
     --text-xs: 0.8rem;
     --text-sm: 1rem;

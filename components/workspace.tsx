@@ -1,5 +1,6 @@
 "use client"
 
+import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { ArrowUpIcon, FileTextIcon, FilesIcon, RotateCcwIcon, ShieldCheckIcon, Trash2Icon, UploadIcon, XIcon } from "lucide-react"
 
@@ -23,53 +24,44 @@ type Doc = { id: string; name: string; pages: number; version: number; status: "
 type Source = { n: number; doc: string; page: number; quote: string }
 type Msg = { id: string; role: "user" | "assistant"; text: string; sources?: Source[]; status?: "pending" | "error" }
 
-const MAX_BYTES = 4 * 1024 * 1024 // Vercel caps request bodies at 4.5 MB
-
-// shortcut: sample data until the API exists; replace with GET /api/documents and /api/chat history
-const sampleDocs: Doc[] = [
-  { id: "d1", name: "Home loan agreement.pdf", pages: 18, version: 2, status: "ready" },
-  { id: "d2", name: "Repayment schedule.pdf", pages: 6, version: 1, status: "ready" },
-  { id: "d3", name: "Salary slips 2026.pdf", pages: 3, version: 1, status: "ready" },
-]
-const sampleMsgs: Msg[] = [
-  { id: "m1", role: "user", text: "What is the interest rate on the home loan, and when does it reset?" },
-  {
-    id: "m2",
-    role: "assistant",
-    text: "The loan has a fixed rate of 8.4% a year for the first 36 months [1]. After that, it resets every 12 months to the bank's lending rate plus 0.5% [2].",
-    sources: [
-      { n: 1, doc: "Home loan agreement.pdf", page: 4, quote: "The interest rate shall be fixed at 8.40% per annum for the first thirty-six (36) months from the date of first disbursement." },
-      { n: 2, doc: "Home loan agreement.pdf", page: 5, quote: "Thereafter, the rate shall reset every twelve (12) months to the Bank's Repo-Linked Lending Rate plus a spread of 0.50%." },
-    ],
-  },
-  { id: "m3", role: "user", text: "Can I repay early without a fee?" },
-  { id: "m4", role: "assistant", text: "I couldn't find this in your documents, so I won't guess. Try asking your lender, or upload the fee schedule." },
-]
+const MAX_BYTES = 4 * 1024 * 1024
 
 export function Workspace() {
-  const [docs, setDocs] = useState(sampleDocs)
-  const [msgs, setMsgs] = useState(sampleMsgs)
+  const router = useRouter()
+  const [docs, setDocs] = useState<Doc[] | null>(null)
+  const [msgs, setMsgs] = useState<Msg[]>([])
   const [source, setSource] = useState<Source | null>(null)
   const [toDelete, setToDelete] = useState<Doc | null>(null)
   const [docsOpen, setDocsOpen] = useState(false)
 
+  useEffect(() => {
+    fetch("/api/documents")
+      .then((r) => (r.status === 401 ? router.replace("/sign-in") : r.ok ? r.json().then(setDocs) : setDocs([])))
+      .catch(() => setDocs([]))
+  }, [router])
+
   async function upload(file: File) {
     const id = crypto.randomUUID()
     const tooBig = file.size > MAX_BYTES
-    setDocs((d) => [{ id, name: file.name, pages: 0, version: 1, status: tooBig ? "failed" : "uploading", error: tooBig ? "Larger than 4 MB" : undefined }, ...d])
+    setDocs((d) => [{ id, name: file.name, pages: 0, version: 1, status: tooBig ? "failed" : "uploading", error: tooBig ? "Larger than 4 MB" : undefined }, ...(d ?? [])])
     if (tooBig) return
-    const body = new FormData()
-    body.set("file", file)
-    const res = await fetch("/api/documents", { method: "POST", body }).catch(() => null)
+    const res = await fetch("/api/documents", {
+      method: "POST",
+      headers: { "x-name": encodeURIComponent(file.name), "content-type": "application/octet-stream" },
+      body: file,
+    }).catch(() => null)
     const saved: Doc | null = res?.ok ? await res.json() : null
-    setDocs((d) => d.map((x) => (x.id !== id ? x : saved ?? { ...x, status: "failed", error: "Upload failed" })))
+    const error = saved ? "" : ((await res?.json().catch(() => null))?.error ?? "Upload failed")
+    setDocs((d) =>
+      (d ?? []).flatMap((x) => (x.id === id ? [saved ?? { ...x, status: "failed" as const, error }] : saved && x.name === saved.name ? [] : [x])),
+    )
   }
 
   async function remove(doc: Doc) {
     setToDelete(null)
-    setDocs((d) => d.filter((x) => x.id !== doc.id))
+    setDocs((d) => (d ?? []).filter((x) => x.id !== doc.id))
     const res = await fetch(`/api/documents/${doc.id}`, { method: "DELETE" }).catch(() => null)
-    if (!res?.ok) setDocs((d) => [{ ...doc, status: "failed", error: "Couldn't delete. Still stored." }, ...d])
+    if (!res?.ok) setDocs((d) => [{ ...doc, status: "failed", error: "Couldn't delete. Still stored." }, ...(d ?? [])])
   }
 
   async function ask(question: string, retryId?: string) {
@@ -109,7 +101,7 @@ export function Workspace() {
         />
 
         <main id="main" className="flex min-w-0 flex-1 flex-col">
-          <Messages msgs={msgs} onCite={setSource} onRetry={(m) => ask(m.text, m.id)} hasDocs={docs.some((d) => d.status === "ready")} />
+          <Messages msgs={msgs} onCite={setSource} onRetry={(m) => ask(m.text, m.id)} hasDocs={!!docs?.some((d) => d.status === "ready")} />
           <Composer onSend={ask} />
         </main>
 
@@ -143,7 +135,7 @@ function DocumentList({
   onUpload,
   onDelete,
 }: {
-  docs: Doc[]
+  docs: Doc[] | null
   open: boolean
   onClose: () => void
   onUpload: (f: File) => void
@@ -161,7 +153,7 @@ function DocumentList({
     >
       <div className="flex items-center justify-between gap-2 p-4">
         <h2 className="text-base font-semibold">
-          Documents <span className="font-normal text-muted-foreground tabular-nums">{docs.length}</span>
+          Documents {docs && <span className="font-normal text-muted-foreground tabular-nums">{docs.length}</span>}
         </h2>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => input.current?.click()}>
@@ -188,7 +180,13 @@ function DocumentList({
         />
       </div>
 
-      {docs.length === 0 ? (
+      {!docs ? (
+        <div className="flex flex-col gap-4 px-4 py-2" aria-label="Loading documents">
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-8 w-4/5" />
+          <Skeleton className="h-8 w-full" />
+        </div>
+      ) : docs.length === 0 ? (
         <Empty className="p-6">
           <EmptyHeader>
             <EmptyTitle className="text-base">No documents yet</EmptyTitle>
