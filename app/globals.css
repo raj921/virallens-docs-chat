@@ -24,7 +24,7 @@
     --destructive: oklch(0.577 0.245 27.325);
     --border: oklch(0.92 0.004 286.32);
     --input: oklch(0.92 0.004 286.32);
-    --ring: oklch(0.705 0.015 286.067);
+    --ring: oklch(0.5 0.09 190);
     --chart-1: oklch(0.865 0.127 207.078);
     --chart-2: oklch(0.715 0.143 215.221);
     --chart-3: oklch(0.609 0.126 221.723);
@@ -59,7 +59,7 @@
     --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.552 0.016 285.938);
+    --ring: oklch(0.78 0.11 190);
     --chart-1: oklch(0.865 0.127 207.078);
     --chart-2: oklch(0.715 0.143 215.221);
     --chart-3: oklch(0.609 0.126 221.723);
@@ -73,6 +73,20 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.552 0.016 285.938);
+}
+
+/* Type scale: 5 sizes on a 1.25 ratio (steps -1, 0, 1, 2, 5). Every Tailwind size maps onto it so vendored components stay on scale. */
+@theme {
+    --text-xs: 0.8rem;
+    --text-sm: 1rem;
+    --text-base: 1rem;
+    --text-lg: 1.25rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5625rem;
+    --text-3xl: 1.5625rem;
+    --text-4xl: 1.5625rem;
+    --text-5xl: 3.0518rem;
+    --text-6xl: 3.0518rem;
 }
 
 @theme inline {

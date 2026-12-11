@@ -56,12 +56,12 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
             />
             {mode === "sign-up" && <p className="text-xs text-muted-foreground">At least 8 characters.</p>}
           </div>
-          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          {error && <p role="alert" className="text-base text-destructive">{error}</p>}
           <Button type="submit" size="lg" disabled={pending}>
             {pending ? "Please wait…" : t.action}
           </Button>
         </form>
-        <p className="mt-8 text-sm text-muted-foreground">
+        <p className="mt-8 text-base text-muted-foreground">
           {t.alt}{" "}
           <Link href={t.altLink} className="font-medium text-foreground underline underline-offset-4">
             {t.altText}

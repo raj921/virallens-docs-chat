@@ -1,12 +1,12 @@
-import { Geist_Mono, Inter, Source_Sans_3 } from "next/font/google"
+import { Geist_Mono, Instrument_Sans, Newsreader } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils";
 
-const sourceSans3Heading = Source_Sans_3({subsets:['latin'],variable:'--font-heading'});
+const heading = Newsreader({ subsets: ["latin"], variable: "--font-heading" })
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'})
+const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans" })
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
@@ -22,7 +22,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", inter.variable, sourceSans3Heading.variable)}
+      className={cn("antialiased", fontMono.variable, "font-sans", sans.variable, heading.variable)}
     >
       <body>
         <ThemeProvider>{children}</ThemeProvider>

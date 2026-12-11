@@ -160,7 +160,7 @@ function DocumentList({
       )}
     >
       <div className="flex items-center justify-between gap-2 p-4">
-        <h2 className="text-sm font-semibold">
+        <h2 className="text-base font-semibold">
           Documents <span className="font-normal text-muted-foreground tabular-nums">{docs.length}</span>
         </h2>
         <div className="flex gap-2">
@@ -202,7 +202,7 @@ function DocumentList({
             <li key={d.id} className="group flex items-center gap-2 rounded-lg px-2 py-2 hover:bg-muted">
               <FileTextIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm" title={d.name}>{d.name}</p>
+                <p className="truncate text-base" title={d.name}>{d.name}</p>
                 {d.status === "uploading" ? (
                   <Skeleton className="mt-2 h-2 w-24" aria-label="Uploading" />
                 ) : (
@@ -251,9 +251,9 @@ function Messages({ msgs, hasDocs, onCite, onRetry }: { msgs: Msg[]; hasDocs: bo
       <ol className="mx-auto flex max-w-2xl flex-col gap-8 px-6 py-8">
         {msgs.map((m) =>
           m.role === "user" ? (
-            <li key={m.id} className="self-end rounded-2xl bg-muted px-4 py-2 text-sm">{m.text}</li>
+            <li key={m.id} className="self-end rounded-2xl bg-muted px-4 py-2 text-base">{m.text}</li>
           ) : (
-            <li key={m.id} className="text-sm leading-relaxed">
+            <li key={m.id} className="text-base leading-relaxed">
               {m.status === "pending" ? (
                 <div className="flex flex-col gap-2" aria-label="Writing answer">
                   <Skeleton className="h-4 w-full" />
@@ -293,7 +293,7 @@ function Answer({ msg, onCite }: { msg: Msg; onCite: (s: Source) => void }) {
               key={i}
               onClick={() => onCite(s)}
               aria-label={`Source ${s.n}: ${s.doc}, page ${s.page}`}
-              className="mx-0.5 rounded-md bg-primary/10 px-1.5 py-0.5 align-baseline text-xs font-medium text-primary tabular-nums transition-colors duration-150 ease-out outline-none hover:bg-primary/20 focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none"
+              className="mx-0.5 rounded-md bg-primary/10 px-2 py-0.5 align-baseline text-xs font-medium text-primary tabular-nums transition-colors duration-150 ease-out outline-none hover:bg-primary/20 focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none"
             >
               {s.n}
             </button>
@@ -355,18 +355,18 @@ function SourcePanel({ source, onClose }: { source: Source; onClose: () => void 
       onKeyDown={(e) => e.key === "Escape" && onClose()}
     >
       <div className="flex items-center justify-between gap-2 p-4">
-        <h2 className="text-sm font-semibold">Source {source.n}</h2>
+        <h2 className="text-base font-semibold">Source {source.n}</h2>
         <Button variant="ghost" size="icon-sm" aria-label="Close source" onClick={onClose} autoFocus>
           <XIcon />
         </Button>
       </div>
       <div className="flex flex-col gap-4 px-4 pb-4">
-        <p className="flex items-center gap-2 text-sm">
+        <p className="flex items-center gap-2 text-base">
           <FileTextIcon className="size-4 text-muted-foreground" aria-hidden />
           {source.doc}
           <span className="text-muted-foreground tabular-nums">· page {source.page}</span>
         </p>
-        <blockquote className="border-l-2 border-primary pl-4 text-sm leading-relaxed">
+        <blockquote className="border-l-2 border-primary pl-4 text-base leading-relaxed">
           <mark className="bg-primary/10 text-foreground">{source.quote}</mark>
         </blockquote>
         <p className="flex items-center gap-1 text-xs text-muted-foreground">

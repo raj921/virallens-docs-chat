@@ -16,7 +16,7 @@ export function SiteNav({ children }: { children?: React.ReactNode }) {
           href="/"
           className="flex items-center gap-2 rounded-md font-heading text-base font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
-          <span aria-hidden className="grid size-6 place-items-center rounded-md bg-primary text-xs text-primary-foreground">
+          <span aria-hidden className="grid size-6 place-items-center rounded-md bg-foreground text-xs text-background">
             P
           </span>
           Proofbook

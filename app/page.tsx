@@ -34,13 +34,13 @@ export default function Page() {
         </div>
 
         {/* real product UI, not an illustration */}
-        <figure aria-label="Example answer" className="rounded-2xl border bg-card p-6 text-sm">
+        <figure aria-label="Example answer" className="rounded-2xl border bg-card p-6 text-base">
           <p className="font-medium">What is the interest rate, and when does it reset?</p>
           <p className="mt-4 leading-relaxed text-muted-foreground">
             8.4% a year, fixed for the first 36 months{" "}
-            <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary tabular-nums">1</span>
+            <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary tabular-nums">1</span>
             . Then it resets every 12 months to the bank&apos;s lending rate plus 0.5%{" "}
-            <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary tabular-nums">2</span>.
+            <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary tabular-nums">2</span>.
           </p>
           <blockquote className="mt-6 border-l-2 border-primary pl-4 text-muted-foreground">
             &ldquo;The interest rate shall be fixed at 8.40% per annum for the first thirty-six (36) months&hellip;&rdquo;
@@ -58,7 +58,7 @@ export default function Page() {
             <li key={title}>
               <Icon className="size-5 text-muted-foreground" aria-hidden />
               <h2 className="mt-4 font-heading text-base font-semibold">{title}</h2>
-              <p className="mt-2 text-sm text-muted-foreground">{body}</p>
+              <p className="mt-2 text-base text-muted-foreground">{body}</p>
             </li>
           ))}
         </ul>
