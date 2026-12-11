@@ -58,7 +58,7 @@ app.get("/api/documents", async (_req, res) => {
   res.json(docs)
 })
 
-app.post("/api/documents", express.raw({ type: "*/*", limit: "4mb" }), async (req, res) => {
+app.post("/api/documents", express.raw({ type: () => true, limit: "4mb" }), async (req, res) => {
   const name = decodeURIComponent(String(req.headers["x-name"] ?? "")).trim().slice(0, 200)
   if (!TYPES.test(name)) return void res.status(400).json({ error: "Upload a PDF, TXT or Markdown file." })
   if (!Buffer.isBuffer(req.body) || !req.body.length) return void res.status(400).json({ error: "The file is empty." })
@@ -79,7 +79,7 @@ app.post("/api/chat", async (req, res) => {
 
 app.use((err: Error & { status?: number; type?: string }, _req: Request, res: Response, _next: NextFunction) => {
   if (err.type === "entity.too.large") return void res.status(413).json({ error: "Files can be up to 4 MB." })
-  if (err.status && err.status < 500) return void res.status(err.status).json({ error: err.message })
+  if (err.status && err.status !== 500) return void res.status(err.status).json({ error: err.message })
   console.error(err)
   res.status(500).json({ error: "Something went wrong on our side." })
 })

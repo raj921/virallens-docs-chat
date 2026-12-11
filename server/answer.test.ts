@@ -71,6 +71,22 @@ describe("edit", () => {
     expect(out.answer).toBe("It resets every 12 months [1].")
   })
 
+  test("keeps a sentence whose marker comes after the full stop", () => {
+    const out = edit({ answer: "It resets every 12 months. [1]", cites: [{ n: 1, source: 2, quote: "the rate shall reset every twelve (12) months" }] }, hits)
+    expect(out.answer).toBe("It resets every 12 months [1].")
+  })
+
+  test("ignores digits inside names like G2", () => {
+    const fee = [{ id: 3, page: 3, doc: "handbook.pdf", body: "G1 to G3 6,000 1,200 Economy" }]
+    const out = edit({ answer: "A G2 employee gets 1,200 a day for meals [1].", cites: [{ n: 1, source: 1, quote: "G1 to G3 6,000 1,200 Economy" }] }, fee)
+    expect(out.answer).toBe("A G2 employee gets 1,200 a day for meals [1].")
+  })
+
+  test("won't confirm a number the user suggested", () => {
+    const out = edit({ answer: "Yes, the rate is 2% [1].", cites: [{ n: 1, source: 1, quote: "fixed at 8.40% per annum for the first thirty-six (36) months" }] }, hits)
+    expect(out.answer).toBe(NOPE)
+  })
+
   test("splits a marker the model reused for two quotes", () => {
     const out = edit(
       {

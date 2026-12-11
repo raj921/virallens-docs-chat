@@ -6,8 +6,11 @@ async function post(url: string, key: string | undefined, body: unknown) {
     headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
     body: JSON.stringify(body),
   })
-  if (!res.ok) throw new Error(`${url} ${res.status} ${await res.text()}`)
-  return res.json()
+  if (res.ok) return res.json()
+  const msg = `${url} ${res.status} ${await res.text()}`
+  if (res.status !== 429) throw new Error(msg)
+  console.error(msg)
+  throw Object.assign(new Error("The AI service is busy. Try again in a minute."), { status: 503 })
 }
 
 const OR = "https://openrouter.ai/api/v1"

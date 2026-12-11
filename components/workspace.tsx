@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils"
 
 type Doc = { id: string; name: string; pages: number; version: number; status: "ready" | "uploading" | "failed"; error?: string }
 type Source = { n: number; doc: string; page: number; quote: string }
-type Msg = { id: string; role: "user" | "assistant"; text: string; sources?: Source[]; status?: "pending" | "error" }
+type Msg = { id: string; role: "user" | "assistant"; text: string; sources?: Source[]; status?: "pending" | "error"; error?: string }
 
 const MAX_BYTES = 4 * 1024 * 1024
 
@@ -77,8 +77,9 @@ export function Workspace() {
       body: JSON.stringify({ question }),
     }).catch(() => null)
     const data: { answer: string; sources: Source[] } | null = res?.ok ? await res.json() : null
+    const error = data ? "" : ((await res?.json().catch(() => null))?.error ?? "The server didn't respond.")
     setMsgs((m) =>
-      m.map((x) => (x.id !== id ? x : data ? { id, role: "assistant", text: data.answer, sources: data.sources } : { ...x, status: "error" })),
+      m.map((x) => (x.id !== id ? x : data ? { id, role: "assistant", text: data.answer, sources: data.sources } : { ...x, status: "error", error })),
     )
   }
 
@@ -259,7 +260,7 @@ function Messages({ msgs, hasDocs, onCite, onRetry }: { msgs: Msg[]; hasDocs: bo
                 </div>
               ) : m.status === "error" ? (
                 <div role="alert" className="flex items-center gap-4 text-destructive">
-                  Couldn&apos;t get an answer. The server didn&apos;t respond.
+                  Couldn&apos;t get an answer. {m.error}
                   <Button variant="outline" size="sm" onClick={() => onRetry(m)}>
                     <RotateCcwIcon data-icon="inline-start" />
                     Retry

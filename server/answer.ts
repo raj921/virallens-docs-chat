@@ -22,7 +22,7 @@ export type Draft = { answer: string; cites: Cite[] }
 export type Answer = { answer: string; sources: { n: number; doc: string; page: number; quote: string }[] }
 
 const norm = (s: string) => s.toLowerCase().replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim()
-const nums = (s: string) => (s.replace(/\[\d+\]/g, "").match(/\d[\d,]*(\.\d+)?/g) ?? []).map((x) => Number(x.replace(/,/g, "")))
+const nums = (s: string) => (s.replace(/\[\d+\]/g, "").match(/(?<![A-Za-z])\d[\d,]*(\.\d+)?/g) ?? []).map((x) => Number(x.replace(/,/g, "")))
 
 export function parse(raw: string): Draft {
   const m = raw.match(/\{[\s\S]*\}/)
@@ -51,7 +51,9 @@ export function edit(draft: Draft, hits: Hit[]): Answer {
   }
   const kept: string[] = []
 
-  for (const s of draft.answer.split(/(?<=[.!?])\s+/)) {
+  const text = draft.answer.replace(/([.!?])((?:\s*\[\d+\])+)/g, "$2$1")
+  for (const s of text.split(/(?<=[.!?])\s+/)) {
+    if (!/[a-z]/i.test(s.replace(/\[\d+\]/g, ""))) continue
     const refs = [...new Set([...s.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1])))]
     if (!refs.length || refs.some((r) => !ok.has(r))) continue
     const seen = new Set(refs.flatMap((r) => ok.get(r)!.flatMap((c) => nums(c.quote))))
