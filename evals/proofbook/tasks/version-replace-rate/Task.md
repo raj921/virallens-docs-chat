@@ -1,6 +1,6 @@
 # Task: version-replace-rate
 
-**Status:** Draft (rate-quoted check added after run 1; needs re-approval)
+**Status:** Approved (re-approved by the user on 2026-12-12 with the rate-quoted check)
 
 ## Purpose and evidence
 
