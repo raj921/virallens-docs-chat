@@ -206,7 +206,7 @@ function DocumentList({
                   <Skeleton className="mt-2 h-2 w-24" aria-label="Uploading" />
                 ) : (
                   <p className={cn("text-xs tabular-nums", d.status === "failed" ? "text-destructive" : "text-muted-foreground")}>
-                    {d.status === "failed" ? d.error : `${d.pages} pages · v${d.version}`}
+                    {d.status === "failed" ? d.error : `${d.pages} ${d.pages === 1 ? "page" : "pages"} · v${d.version}`}
                   </p>
                 )}
               </div>

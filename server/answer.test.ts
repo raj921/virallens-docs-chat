@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 
-import { NOPE, edit, parse } from "./answer.ts"
+import { NOPE, edit, parse, prune } from "./answer.ts"
 import { chunk } from "./ingest.ts"
 
 const hits = [
@@ -82,9 +82,34 @@ describe("edit", () => {
     expect(out.answer).toBe("A G2 employee gets 1,200 a day for meals [1].")
   })
 
+  test("allows the user's number next to a quoted one", () => {
+    const rows = [{ id: 4, page: 2, doc: "handbook.pdf", body: "3 to 5 years 21" }]
+    const draft = { answer: "After 4 years you are in the 3 to 5 years band, so you get 21 days [1].", cites: [{ n: 1, source: 1, quote: "3 to 5 years 21" }] }
+    expect(edit(draft, rows, "How much leave after 4 years?").answer).toBe("After 4 years you are in the 3 to 5 years band, so you get 21 days [1].")
+    expect(edit(draft, rows).answer).toBe(NOPE)
+  })
+
   test("won't confirm a number the user suggested", () => {
-    const out = edit({ answer: "Yes, the rate is 2% [1].", cites: [{ n: 1, source: 1, quote: "fixed at 8.40% per annum for the first thirty-six (36) months" }] }, hits)
+    const out = edit({ answer: "Yes, the rate is 2% [1].", cites: [{ n: 1, source: 1, quote: "fixed at 8.40% per annum for the first thirty-six (36) months" }] }, hits, "Is the rate 2%?")
     expect(out.answer).toBe(NOPE)
+  })
+
+  test("prune drops rejected sentences and renumbers the rest", () => {
+    const a = edit(
+      {
+        answer: "The rate is 8.40% [1]. It resets every 12 months [2].",
+        cites: [
+          { n: 1, source: 1, quote: "fixed at 8.40% per annum for the first thirty-six (36) months" },
+          { n: 2, source: 2, quote: "the rate shall reset every twelve (12) months" },
+        ],
+      },
+      hits,
+    )
+    const out = prune(a, [false, true])
+    expect(out.answer).toBe("It resets every 12 months [1].")
+    expect(out.sources).toEqual([{ n: 1, doc: "loan.pdf", page: 5, quote: "the rate shall reset every twelve (12) months" }])
+    expect(prune(a, []).answer).toBe(NOPE)
+    expect(prune(a, ["true", 1]).answer).toBe(NOPE)
   })
 
   test("splits a marker the model reused for two quotes", () => {
