@@ -1,6 +1,6 @@
 # Task: version-replace-rate
 
-**Status:** Approved (design approved by the user on 2026-12-11; runner chosen: in-repo, not Harbor)
+**Status:** Draft (rate-quoted check added after run 1; needs re-approval)
 
 ## Purpose and evidence
 
