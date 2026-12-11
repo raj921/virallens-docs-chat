@@ -42,3 +42,5 @@ next-env.d.ts
 # 43 MB of assets; reinstall from skills-lock.json
 .agents/skills/design-taste-frontend/
 .claude/skills/design-taste-frontend
+
+evals/results/

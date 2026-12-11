@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "api": "node --env-file=.env --watch server/index.ts",
-    "migrate": "node --env-file=.env server/migrate.ts"
+    "migrate": "node --env-file=.env server/migrate.ts",
+    "eval": "node --env-file=.env evals/run.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
