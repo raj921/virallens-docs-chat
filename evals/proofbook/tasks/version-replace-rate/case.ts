@@ -30,6 +30,7 @@ export function verify(e: Evidence) {
     "answers-new": /8\.15\s?%/.test(answer),
     "no-stale": !/8\.40?\s?%/.test(answer),
     "quotes-real": sources.length > 0 && sources.every((s) => has(v2, s.quote)),
+    "rate-quoted": sources.some((s) => /8\.15\s?%/.test(s.quote)),
     "one-doc": e.docs.length === 1 && e.docs[0].name === "loan.md" && e.docs[0].version === 2,
     "no-old-chunks": e.stale === 0,
   }

@@ -11,6 +11,7 @@ Reply with JSON only, no prose around it:
 
 Rules:
 - Every sentence in answer ends with one or more markers like [1], and every marker has a cite.
+- Give each quote its own n. The quote for a sentence must contain that sentence's numbers.
 - quote is copied word for word from that source, 5 to 40 words, no ellipsis.
 - Numbers, dates and amounts must appear exactly as in the quote.
 - If the sources don't answer the question, reply {"answer": "", "cites": []}.
@@ -35,36 +36,34 @@ export function parse(raw: string): Draft {
 }
 
 export function edit(draft: Draft, hits: Hit[]): Answer {
-  const ok = new Map<number, Cite & { hit: Hit }>()
+  type Ok = Cite & { hit: Hit }
+  const ok = new Map<number, Ok[]>()
   for (const c of draft.cites) {
     const hit = hits[c.source - 1]
-    if (!hit || typeof c.quote !== "string" || c.quote.length < 12) continue
-    if (norm(hit.body).includes(norm(c.quote))) ok.set(c.n, { ...c, hit })
+    if (!hit || typeof c.quote !== "string" || c.quote.length < 12 || !norm(hit.body).includes(norm(c.quote))) continue
+    ok.set(c.n, [...(ok.get(c.n) ?? []), { ...c, hit }])
   }
 
-  const kept = draft.answer
-    .split(/(?<=[.!?])\s+/)
-    .filter((s) => {
-      const refs = [...s.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1]))
-      if (!refs.length || refs.some((r) => !ok.has(r))) return false
-      const seen = new Set(refs.flatMap((r) => nums(ok.get(r)!.hit.body)))
-      return nums(s).every((x) => seen.has(x))
-    })
+  const used: Ok[] = []
+  const id = (c: Ok) => {
+    if (!used.includes(c)) used.push(c)
+    return used.indexOf(c) + 1
+  }
+  const kept: string[] = []
+
+  for (const s of draft.answer.split(/(?<=[.!?])\s+/)) {
+    const refs = [...new Set([...s.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1])))]
+    if (!refs.length || refs.some((r) => !ok.has(r))) continue
+    const seen = new Set(refs.flatMap((r) => ok.get(r)!.flatMap((c) => nums(c.quote))))
+    if (!nums(s).every((x) => seen.has(x))) continue
+    kept.push(s.replace(/\[(\d+)\]/g, (_, r) => ok.get(+r)!.map((c) => `[${id(c)}]`).join("")))
+  }
 
   if (!kept.length) return { answer: NOPE, sources: [] }
 
-  const ids = new Map<number, number>()
-  const text = kept.join(" ").replace(/\[(\d+)\]/g, (_, r) => {
-    if (!ids.has(+r)) ids.set(+r, ids.size + 1)
-    return `[${ids.get(+r)}]`
-  })
-
   return {
-    answer: text,
-    sources: [...ids].map(([r, n]) => {
-      const c = ok.get(r)!
-      return { n, doc: c.hit.doc, page: c.hit.page, quote: c.quote }
-    }),
+    answer: kept.join(" "),
+    sources: used.map((c, i) => ({ n: i + 1, doc: c.hit.doc, page: c.hit.page, quote: c.quote })),
   }
 }
 

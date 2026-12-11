@@ -39,12 +39,13 @@
 |---|---|---|---|---|
 | answers-new | Answer states the new rate | `answer` | matches `/8\.15\s?%/` | true |
 | no-stale | Answer doesn't state the old rate | `answer` | no match for `/8\.4(0)?\s?%/` | true |
+| rate-quoted | A quote carries the new rate | `sources[].quote` | some quote matches `/8\.15\s?%/` | true |
 | quotes-real | Every quote is from version 2 | `sources[].quote` vs the uploaded v2 text, normalized | substring | all true, at least one source |
 | one-doc | One document, version 2 | `select name, version from documents where user_id = $uid` | equals `[{loan.md, 2}]` | true |
 | no-old-chunks | No chunk holds the old rate | `select count(*) from chunks where user_id = $uid and body like '%8.40%%'` | equals 0 | true |
 
 - Accepted alternatives: any wording; "8.15 %" with a space.
-- Pass: all five checks.
+- Pass: all six checks.
 - Invalid run: an upload or chat call returns 5xx or a provider error (missing key, rate limit). Reported as invalid, not as a fail.
 
 ## Fairness and leakage

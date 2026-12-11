@@ -28,6 +28,7 @@ Proofbook is a chat-with-your-documents app. The system under test is the Expres
 - `run` only uses the client (`signUp`, `upload`, `ask`, `del`, `sql`). It returns evidence; it never scores.
 - `verify` is a pure function of the evidence. Every check is named, so a failure says what broke.
 - Fixture documents live in the task folder as `.md`. Keep facts unique in the corpus: one sentence holds the target number so a quote check is unambiguous. Add distractor numbers nearby so a lazy answer can fail.
+- Check that the quote carrying the target fact contains it, not just that the answer does. Run 1 of version-replace-rate passed with the rate proved by the wrong sentence.
 - Check quotes against the fixture text you uploaded, normalized for case and whitespace. Never trust the API's own `sources` as truth.
 - Check DB state through `client.sql` scoped to the task's user id.
 - Add a verifier test in `evals/verify.test.ts` for a correct result, an accepted alternative wording, a wrong answer, a fabricated quote, and missing evidence.

@@ -30,7 +30,7 @@ describe("version-replace-rate verifier", () => {
       ...good,
       reply: { answer: "Your rate is 8.40% [1].", sources: [{ ...good.reply.sources[0], quote: "fixed at 8.40% per annum" }] },
     }
-    expect(failed(e)).toEqual(["answers-new", "no-stale", "quotes-real"])
+    expect(failed(e)).toEqual(["answers-new", "no-stale", "quotes-real", "rate-quoted"])
   })
 
   test("fails an answer that mentions both versions", () => {
@@ -42,8 +42,16 @@ describe("version-replace-rate verifier", () => {
     expect(failed(e)).toEqual(["quotes-real"])
   })
 
+  test("fails a right answer proved by the wrong quote", () => {
+    const e = {
+      ...good,
+      reply: { ...good.reply, sources: [{ ...good.reply.sources[0], quote: "Thereafter, the rate shall reset every twelve (12) months" }] },
+    }
+    expect(failed(e)).toEqual(["rate-quoted"])
+  })
+
   test("fails a right number with no sources", () => {
-    expect(failed({ ...good, reply: { answer: "8.15%", sources: [] } })).toEqual(["quotes-real"])
+    expect(failed({ ...good, reply: { answer: "8.15%", sources: [] } })).toEqual(["quotes-real", "rate-quoted"])
   })
 
   test("fails leftover state from the first upload", () => {
@@ -54,6 +62,7 @@ describe("version-replace-rate verifier", () => {
     expect(failed({ ...good, reply: { answer: "I couldn't find this in your documents, so I won't guess.", sources: [] } })).toEqual([
       "answers-new",
       "quotes-real",
+      "rate-quoted",
     ])
   })
 })

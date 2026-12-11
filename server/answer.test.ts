@@ -57,6 +57,35 @@ describe("edit", () => {
     expect(out.answer).toBe(NOPE)
   })
 
+  test("drops a true sentence whose quote doesn't carry its number", () => {
+    const out = edit(
+      {
+        answer: "The rate is 8.40% [1]. It resets every 12 months [2].",
+        cites: [
+          { n: 1, source: 2, quote: "the rate shall reset every twelve (12) months" },
+          { n: 2, source: 2, quote: "the rate shall reset every twelve (12) months" },
+        ],
+      },
+      hits,
+    )
+    expect(out.answer).toBe("It resets every 12 months [1].")
+  })
+
+  test("splits a marker the model reused for two quotes", () => {
+    const out = edit(
+      {
+        answer: "Fixed at 8.40% for 36 months, then reset every 12 months [1].",
+        cites: [
+          { n: 1, source: 1, quote: "fixed at 8.40% per annum for the first thirty-six (36) months" },
+          { n: 1, source: 2, quote: "the rate shall reset every twelve (12) months" },
+        ],
+      },
+      hits,
+    )
+    expect(out.answer).toBe("Fixed at 8.40% for 36 months, then reset every 12 months [1][2].")
+    expect(out.sources.map((s) => s.page)).toEqual([4, 5])
+  })
+
   test("every kept sentence has verified quotes, for random drafts", () => {
     const words = hits.flatMap((h) => h.body.split(" "))
     for (let i = 0; i < 300; i++) {
