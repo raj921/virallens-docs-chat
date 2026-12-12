@@ -11,7 +11,7 @@ Built for the ViralLens take-home "Chat With Your Documents".
 - Live URL: https://proofbook-topaz.vercel.app (sign up with any email; there's no verification). Or run it locally with `npm run dev` (below).
 - README: this file.
 - AI setup and one place the AI was wrong: [below](#ai-setup).
-- Demo video: [walkthrough and demo](https://www.loom.com/share/0747499dfedb49ec8e203bb34f47792f) (5 min), then [uploading a new version of a file](https://www.loom.com/share/8ed3c553210b4fe29d3a2f71c2a8f3d7) (1 min).
+- Video walkthrough: [main video](https://www.loom.com/share/0747499dfedb49ec8e203bb34f47792f) (5 min) and [follow-up video](https://www.loom.com/share/8ed3c553210b4fe29d3a2f71c2a8f3d7) (1 min).
 
 ## Run it
 
@@ -52,6 +52,10 @@ Next.js pages  ->  /api/* route  ->  Express app (server/)  ->  Neon Postgres + 
                                                  |
                           Jina (embed, rerank, OCR)   DeepSeek (writer, checker)
 ```
+
+![How Proofbook makes an answer: upload, search, rerank, writer, editor, checker](docs/how-it-works.png)
+
+Editable version: [how-it-works.excalidraw](docs/how-it-works.excalidraw), opens at excalidraw.com.
 
 1. Upload. The API takes a PDF, TXT or Markdown file up to 4 MB. `unpdf` pulls the text out page by page. Pages with no text layer (scans) go to Jina's OCR one page at a time, up to 20 pages, so citations keep their page numbers. Each page is split into chunks of about 1,200 characters on paragraph and sentence boundaries, with line breaks kept so every table row stays on its own line. Each chunk repeats the last sentence or paragraph of the one before, so a split doesn't lose context. Every chunk is stored with a header (`fees.pdf · page 3`), an embedding (`jina-embeddings-v5-text-small`, in its passage mode; questions use query mode), and a full-text index. The original file is never stored.
 2. New versions. Uploading a file with the same name as an existing one deletes the old document and its chunks and inserts the new one in a single transaction, bumping its version. There is never a moment where both versions are searchable.
