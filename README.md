@@ -11,7 +11,7 @@ Built for the ViralLens take-home "Chat With Your Documents".
 - Live URL: https://proofbook-topaz.vercel.app (sign up with any email; there's no verification). Or run it locally with `npm run dev` (below).
 - README: this file.
 - AI setup and one place the AI was wrong: [below](#ai-setup).
-- Demo video: not recorded yet.
+- Demo video: [walkthrough and demo](https://www.loom.com/share/0747499dfedb49ec8e203bb34f47792f) (5 min), then [uploading a new version of a file](https://www.loom.com/share/8ed3c553210b4fe29d3a2f71c2a8f3d7) (1 min).
 
 ## Run it
 
